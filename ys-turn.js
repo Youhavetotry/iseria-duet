@@ -1,22 +1,11 @@
 (function () {
+  var SELF_BASE = (function () {
+    var s = document.currentScript && document.currentScript.src;
+    return s ? s.replace(/[^\/?#]+([?#].*)?$/, "") : "https://cdn.jsdelivr.net/gh/Youhavetotry/iseria-duet@main/";
+  })();
   var BEAST_BASE = "https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/beasts/";
-  var BEAST_AVATARS = [
-    ["direwolf.jpg", "魔狼", "恐狼", "影狼", "血狼"],
-    ["wolf.jpg", "狼"],
-    ["bear.jpg", "熊"],
-    ["tiger.jpg", "虎"],
-    ["leopard.jpg", "豹", "夜貂"],
-    ["boar.jpg", "野豬", "野猪", "獠豬", "獠猪", "豕"],
-    ["serpent.jpg", "巨蛇", "大蛇", "蛇"],
-    ["centipede.jpg", "蜈蚣", "百足"],
-    ["spider.jpg", "蜘蛛", "蛛"],
-    ["lizard.jpg", "蜥"],
-    ["eagle.jpg", "鷹", "鹰", "隼", "鷲", "鹫"],
-    ["goblin.jpg", "哥布林", "地精"],
-    ["skeleton.jpg", "骷髏", "骷髅", "骸骨", "白骨"],
-    ["undead.jpg", "亡靈", "亡灵", "亡魂", "屍妖", "尸妖"],
-    ["ghost.jpg", "幽靈", "幽灵", "幽魂", "怨靈", "怨灵", "鬼魂"],
-    ["slime.jpg", "史萊姆", "史莱姆", "軟泥", "软泥", "黏液怪", "粘液怪"],
+  var CUSTOM_BEAST_BASE = SELF_BASE + "beasts/";
+  var BEAST_BOSSES = [
     ["jun_shen_core.jpg", "軍神核心", "军神核心"],
     ["yuan_shi_mu_ti.jpg", "淵蝕母體", "渊蚀母体"],
     ["duan_lie_mai_dong.jpg", "斷裂的脈動", "断裂的脉动"],
@@ -36,6 +25,32 @@
     ["chi_yan_tian_xing.jpg", "赤岩天星"],
     ["yuan_xue_gu_shu.jpg", "源血古樹", "源血古树"],
     ["yuan_ni_tun_shi.jpg", "淵泥吞噬者", "渊泥吞噬者"]
+  ];
+  var CUSTOM_BEAST_AVATARS = [
+    ["crocodile.jpg", "鱷", "鳄", "鰐"],
+    ["bat.jpg", "蝠"],
+    ["marten.jpg", "夜貂", "貂", "鼬", "狐"],
+    ["turtle.jpg", "龜", "龟", "石殼獸", "石壳兽", "巨蟹", "甲殼獸", "甲壳兽"],
+    ["golem.jpg", "魔像", "構裝", "构装", "傀儡", "石像", "守衛機", "守卫机"],
+    ["plant.jpg", "食人花", "樹精", "树精", "絞藤", "绞藤", "魔花", "樹魔", "树魔"]
+  ];
+  var BEAST_GENERIC = [
+    ["direwolf.jpg", "魔狼", "恐狼", "影狼", "血狼"],
+    ["wolf.jpg", "狼"],
+    ["bear.jpg", "熊"],
+    ["tiger.jpg", "虎"],
+    ["leopard.jpg", "豹"],
+    ["boar.jpg", "野豬", "野猪", "獠豬", "獠猪", "豕"],
+    ["serpent.jpg", "巨蛇", "大蛇", "蛇"],
+    ["centipede.jpg", "蜈蚣", "百足"],
+    ["spider.jpg", "蜘蛛", "蛛"],
+    ["lizard.jpg", "蜥"],
+    ["eagle.jpg", "鷹", "鹰", "隼", "鷲", "鹫"],
+    ["goblin.jpg", "哥布林", "地精"],
+    ["skeleton.jpg", "骷髏", "骷髅", "骸骨", "白骨"],
+    ["undead.jpg", "亡靈", "亡灵", "亡魂", "屍妖", "尸妖"],
+    ["ghost.jpg", "幽靈", "幽灵", "幽魂", "怨靈", "怨灵", "鬼魂"],
+    ["slime.jpg", "史萊姆", "史莱姆", "軟泥", "软泥", "黏液怪", "粘液怪"]
   ];
 
   var TYPE_META = [
@@ -127,16 +142,22 @@
     return out;
   }
 
-  function resolveBeastAvatar(name, race, explicitUrl) {
-    if (explicitUrl && /^https?:\/\//i.test(explicitUrl)) return explicitUrl;
-    var hay = (name || "") + " " + (race || "");
-    for (var i = 0; i < BEAST_AVATARS.length; i++) {
-      var row = BEAST_AVATARS[i];
+  function matchAvatarList(hay, list, base) {
+    for (var i = 0; i < list.length; i++) {
+      var row = list[i];
       for (var j = 1; j < row.length; j++) {
-        if (hay.indexOf(row[j]) !== -1) return BEAST_BASE + row[0];
+        if (hay.indexOf(row[j]) !== -1) return base + row[0];
       }
     }
     return "";
+  }
+
+  function resolveBeastAvatar(name, race, explicitUrl) {
+    if (explicitUrl && /^https?:\/\//i.test(explicitUrl)) return explicitUrl;
+    var hay = (name || "") + " " + (race || "");
+    return matchAvatarList(hay, BEAST_BOSSES, BEAST_BASE) ||
+      matchAvatarList(hay, CUSTOM_BEAST_AVATARS, CUSTOM_BEAST_BASE) ||
+      matchAvatarList(hay, BEAST_GENERIC, BEAST_BASE);
   }
 
   function getTypeMeta(text) {
